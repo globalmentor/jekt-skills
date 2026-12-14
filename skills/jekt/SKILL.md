@@ -3,7 +3,7 @@ name: jekt
 description: Crucial, foundational orientation for understanding a project and knowing how to locate and interpret information through semantic artifacts. Defines the Jekt context architecture and describes its organization of project context (e.g. directory layout, tickets, commits). Load this skill for any activity that relates to project status, designs, plans, work, work processes, or searches examining a project. This broad skill is critical for learning initial context about the project, discovering the current ticket being worked on, and knowing when to capture significant events in ticket minutes. It MUST be loaded if the user, prompt, or goal (the request) mentions "Jekt", "Git", "project", "ticket", "plan", "minutes", or "release"; if the request requires any lookup or knowledge discovery related to a project state or objectives; or the request involves the `.jekt/` directory tree. When a conversation that used this skill is summarized, reload it and follow its Load Context procedure, whatever the request.
 license: Apache-2.0
 metadata:
-  modified: "2026-10-30"
+  modified: "2026-12-13"
 ---
 
 This skill comes in two parts:
@@ -17,44 +17,43 @@ Jekt is a context architecture for software projects. Its specification is licen
 
 A repository uses **Jekt** if it contains a `.jekt/` directory at its root. Jekt stores tickets, plans, designs, minutes, and other semantic working context as plain files. If `.jekt/` is not present, Jekt is not in use here; do not derail unrelated work.
 
-The sections below summarize Jekt data. [Jekt Definitions](definitions.md) gives its exact meaning and form, including identifiers, references and headings, file names, metadata, file formats, and the minutes format. Read it whenever the exact form or meaning matters, such as before writing metadata, reference definitions, headings, or file names, or when an answer depends on what a metadata value means.
+The sections below summarize Jekt data. [Jekt Definitions](definitions.md) gives its exact meaning and form: projects, releases, and components; identifiers; references and headings; file names; metadata; file formats; and the minutes format. Read it whenever the exact form or meaning matters, such as before writing metadata, reference definitions, headings, or file names, or when an answer depends on what a metadata value means.
 
 ## Current Ticket
 
-The current ticket is derived from the active Git branch when it matches `tickets/{ticket-id}` (e.g., `tickets/foobar-123`). Ticket IDs have the form `{project-slug}-{number}`; the **last hyphen** separates the project slug from a decimal number. Identifiers are lowercase by default (`foobar-123`) and caseful; only CommonMark reference-label resolution is case-insensitive.
+The current ticket is derived from the active Git branch when it matches `tickets/{ticket-id}` (e.g., `tickets/foobar-123`). Ticket IDs have the form `{project-id}-{number}`; the **last hyphen** separates the project identifier from a decimal number. Ticket IDs are lowercase by default (`foobar-123`) and caseful; only CommonMark reference-label resolution is case-insensitive.
 
 ## References
 
-Use CommonMark shortcut reference links: `[foobar-123]` for Jekt tickets in the current repository. Other reference families (external trackers such as Jira or GitHub) differ structurally; recognize them but do **not** fabricate cross-project or external references without explicit user instruction. A ticket's own ID needs no link definition inside its own files.
+Use CommonMark shortcut reference links: `[foobar-123]` for Jekt tickets in the current repository. References to external trackers such as Jira or GitHub take the same form, and their definitions show which system they name; recognize them, but do **not** fabricate cross-project or external references without explicit user instruction. A ticket's own ID needs no link definition inside its own files.
 
 ## Canonical Directory Map
 
 ```
 .jekt/
-├── tickets/{project-slug}-{number}/
-│   ├── description - {Label}.md   # prose description
-│   ├── description.yaml           # structured metadata
-│   ├── minutes.md                 # append-only timeline
-│   ├── summary.md                 # at completion
-│   ├── todo - {Label}.md          # zero or more
+├── tickets/{project-id}-{number}/
+│   ├── description - {Short Title}.md   # prose description
+│   ├── metadata.yaml                    # properties
+│   ├── minutes.md                       # append-only timeline
+│   ├── summary.md                       # at completion
+│   ├── todo - {Short Title}.md          # zero or more
 │   ├── plans/{YYYY-MM-DD}-{slug}.md
-│   ├── designs/{Label}.md
+│   ├── designs/{Short Title}.md
 │   └── comments/{UTC-timestamp}.md
-├── releases/{release-id}/
-│   ├── description - {Label}.md
-│   └── description.yaml
-├── projects/{slug}/
-│   ├── description - {Label}.md
-│   └── description.yaml
-└── todos/{Label}.md
+├── projects/{project-id}/
+│   ├── description.md
+│   ├── metadata.yaml
+│   ├── releases/{release-id}/           # description.md, metadata.yaml
+│   └── components/{component-id}/       # description.md, metadata.yaml
+└── todos/{Short Title}.md
 ```
 
-All files are optional. Tickets, releases, and projects share the same description form: a prose file `description - {Label}.md` and a structured metadata file `description.yaml`. The **label** is a short Title-Case lexical handle (the trailing portion of the description filename); the **heading title** is the level-one heading text of the prose file. Ad-hoc files at an entity root are tolerated.
+All files are optional, and ad-hoc files at an entity root are tolerated. A ticket's description is `description - {Short Title}.md` and begins with a level-one heading holding the ticket's title; the short title is a short form of that title. The description of a project, release, or component is `description.md`, which holds the description alone.
 
 ## Artifact Roles
 
-- **Description** — scope and intent of an entity (ticket, release, or project); label from filename, heading title from the prose file's `#` heading.
-- **`description.yaml`** — structured metadata for the containing entity; an empty file is the legal degree-zero state asserting existence with no properties yet recorded.
+- **Description** — scope and intent of an entity (ticket, project, release, or component).
+- **`metadata.yaml`** — the entity's properties, except those in `.lst` files; an empty file is the legal degree-zero state asserting existence with no properties yet recorded.
 - **Minutes** — append-only log of significant events (mental-state diff).
 - **Summary** — retrospective synthesis near completion.
 - **Plans** — ephemeral, file-first execution context for current work.
@@ -66,15 +65,16 @@ All files are optional. Tickets, releases, and projects share the same descripti
 
 - The filesystem is the source of truth; tolerate missing files.
 - **File-first:** write plans and designs directly to file; do not generate in chat and transcribe afterward.
-- Preserve unknown files at the ticket root and unknown properties in `description.yaml` on edit.
+- Preserve unknown files at an entity root and unknown properties in `metadata.yaml` on edit.
 - `minutes.md` and `comments/*` are **append-only**; do not modify earlier entries.
-- Do not invent properties for `description.yaml` or rewrite it casually. When in doubt about a metadata change, read [General Operations](operations.md).
+- Do not invent properties for `metadata.yaml` or rewrite it casually. When in doubt about a metadata change, read [General Operations](operations.md).
+- **If you come across a `description.yaml`**, it is the older name of `metadata.yaml`. Tell the user prominently, once, that the repository's metadata files need renaming, and keep using the existing `description.yaml` files. Before creating a `metadata.yaml` in an existing entity directory, check that it has no `description.yaml`.
 
 ## Dates and Timestamps
 
-- Use the **conversation-context date** for `YYYY-MM-DD` calendar dates in filenames and entries (plan filenames, minutes entries).
-- Use `date -u +"%Y-%m-%dT%H-%M-%SZ"` from the terminal **only** for UTC-timestamp filenames (comments).
-- Do **not** use terminal `date` to obtain a calendar date; the terminal's UTC date may not match the user's local calendar date.
+- **Calendar dates** (`YYYY-MM-DD`) appear in plan filenames, minutes entries, and properties ending in `On`, such as `jekt/releasedOn`. For today's date, use the date given in the conversation context, or the system's local date if there is none. Never guess a date or take it from a UTC timestamp, whose date can differ from the user's.
+- **Timestamps** in properties ending in `At`, such as `jekt/resolvedAt`, are in UTC, ending in `Z`, with or without fractional seconds: `2026-02-03T21:45:13Z`. For the current time, read the system clock. Use a tool that gives the time if the agent has one; otherwise use a shell command or a scripting language the project already uses. In most shells, `date -u +"%Y-%m-%dT%H:%M:%SZ"` is the most reliable form; it gives whole seconds, which may be sufficient. In PowerShell, `[DateTime]::UtcNow.ToString('s') + 'Z'` gives whole seconds and `[DateTime]::UtcNow.ToString('o')` fractional seconds. Never guess the time or put `Z` on a local time; if the time cannot be read, leave the property out.
+- **Comment filenames** use the current timestamp in whole seconds, with hyphens instead of colons, as in `2026-02-03T21-45-13Z`, or just the date if the time cannot be read. The hyphenated form is never a property value.
 
 ## Substantive Operations
 
@@ -142,4 +142,4 @@ Load the appropriate Jekt instructions only as needed to explain how to perform 
 
 ## General Operations
 
-* [General Operations](operations.md) - How Jekt operations are carried out when no procedure covers them: searching or filtering tickets, answering questions about project state, and changes such as a ticket's status, resolution, priority, assignee, tags, or releases.
+* [General Operations](operations.md) - How Jekt operations are carried out when no procedure covers them: searching or filtering tickets, answering questions about project state, and changes such as a ticket's status, resolution, priority, assignee, tags, releases, or components.

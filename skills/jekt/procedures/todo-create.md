@@ -1,5 +1,5 @@
 ---
-modified: 2026-11-01
+modified: 2026-12-12
 ---
 
 # Create TODO
@@ -17,10 +17,10 @@ This procedure writes a Jekt TODO document, not an inline `TODO` comment in code
 
 Record the TODO where the work came up, unless the request says where:
 
-- **In a ticket:** `.jekt/tickets/{ticket-id}/todo - {Label}.md`, for the ticket whose work surfaced it: the one the conversation is about, or else the one the `tickets/{ticket-id}` branch identifies. If the ticket is genuinely uncertain, ask.
-- **At the project level:** `.jekt/todos/{Label}.md`, when no ticket is involved. Create `.jekt/todos/` if it does not exist.
+- **In a ticket:** `.jekt/tickets/{ticket-id}/todo - {Short Title}.md`, for the ticket whose work surfaced it: the one the conversation is about, or else the one the `tickets/{ticket-id}` branch identifies. If the ticket is genuinely uncertain, ask.
+- **At the project level:** `.jekt/todos/{Short Title}.md`, when no ticket is involved. Create `.jekt/todos/` if it does not exist.
 
-Check the target with the workspace file facilities, matching ticket directories case-insensitively on the project slug. If the ticket's directory does not exist in the working tree, stop and report it; do not create it. If a TODO on the same topic is already there, refine it in place rather than overwriting it or adding another.
+Check the target with the agent's file tools, matching ticket directories case-insensitively on the project identifier. If the ticket's directory does not exist in the working tree, stop and report it; do not create it. If a TODO on the same topic is already there, refine it in place rather than overwriting it or adding another.
 
 ## 3. Grounding
 
@@ -47,8 +47,8 @@ Synthesize rather than transcribe the conversation. The TODO is not a ticket and
 
 ## 5. Form
 
-- **Label.** A short Title-Case handle naming the deferred work, following the label rules in [Jekt Definitions](../definitions.md): `todo - Extract Byte Utils.md`, or `Streaming Support.md` at the project level.
-- **Heading.** `# [{ticket-id}] TODO: {Title}` in a ticket, `# TODO: {Title}` at the project level. The title may be longer than the label.
+- **Short title.** A short form of the TODO's title naming the deferred work, following the rules for short titles in filenames in [Jekt Definitions](../definitions.md): `todo - Extract Byte Utils.md`, or `Streaming Support.md` at the project level.
+- **Heading.** `# [{ticket-id}] TODO: {Title}` in a ticket, `# TODO: {Title}` at the project level. The title may be longer than the short title.
 - **References.** Cross-ticket references use shortcut reference links with definitions at the bottom, as described in [Jekt Definitions](../definitions.md). A TODO in a ticket needs no definition for that ticket's own ID.
 - **Markdown.** Semantic Markdown: backticks for code identifiers, file paths, and literal values. End-of-sentence punctuation. No line wrapping; one paragraph per line.
 

@@ -1,5 +1,5 @@
 ---
-modified: 2026-11-01
+modified: 2026-12-12
 ---
 
 # Assess Plan
@@ -27,7 +27,7 @@ For the ticket: identify from the conversation; the current Git branch is one si
 
 For the plan: the default target is the most recently modified file in `plans/`. When the conversation has been explicit about assessing a different plan (by date, slug, or topic), assess that one. If genuinely uncertain, ask.
 
-Identifier matching against existing ticket directories under `.jekt/tickets/` is case-insensitive on the project slug.
+Identifier matching against existing ticket directories under `.jekt/tickets/` is case-insensitive on the project identifier.
 
 ## 3. Pre-Assessment Context Gathering
 

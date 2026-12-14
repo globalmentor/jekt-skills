@@ -1,5 +1,5 @@
 ---
-modified: 2026-11-01
+modified: 2026-12-12
 ---
 
 # Update Plan
@@ -44,7 +44,7 @@ What this means for applying updates:
 - **Fill incidental gaps by inference; surface the inference in the summary** (§7). Same posture as Create Plan: an unsettled detail is an Open Question entry, not grounds to ask the user.
 - **When reading the code surfaces a constraint, coupling, or inconsistency the conversation did not address**, record it (as Risk, Open Question, or Assumption) and call it out in the summary. Do not block on it.
 
-Edit the file directly using a structured editing facility; preserve sections the conversation did not address; do not regenerate the file from a compressed understanding of it.
+Edit the file directly; preserve sections the conversation did not address; do not regenerate the file from a compressed understanding of it.
 
 ## 5. Plan Structure Reminders
 
@@ -56,14 +56,14 @@ The plan body's structure must be preserved through update. The disciplines that
 
 ## 6. Design Recognition and Creation
 
-Designs are durable ticket-level artifacts; plans serve and refine them. During update, distinguish procedural content (implementation steps, file targets, decisions about how this work proceeds) from design content (invariant analysis, API surface decisions, interface relationships, architectural rationale, structural decisions that constrain multiple plans, explanations of *why the design is correct* rather than *what is being changed*). Procedural content belongs in the plan; design content belongs in a design document under `.jekt/tickets/{ticket-id}/designs/{Label}.md` — unless the reasoning is minimal (a sentence or two), in which case it may stay inline in the plan.
+Designs are durable ticket-level artifacts; plans serve and refine them. During update, distinguish procedural content (implementation steps, file targets, decisions about how this work proceeds) from design content (invariant analysis, API surface decisions, interface relationships, architectural rationale, structural decisions that constrain multiple plans, explanations of *why the design is correct* rather than *what is being changed*). Procedural content belongs in the plan; design content belongs in a design document under `.jekt/tickets/{ticket-id}/designs/{Short Title}.md` — unless the reasoning is minimal (a sentence or two), in which case it may stay inline in the plan.
 
 When design content from the follow-up conversation is substantial enough to stand as its own artifact, **write or update the design file as part of this operation**:
 
 - **Existing design refined.** When the conversation has refined a design already in `designs/`, update that file in place: refine the sections the conversation addressed; preserve unchanged content; do not silently rewrite paragraphs the conversation did not touch. Refining an existing design is the common case under iteration, as the planning loop produces design refinements as it converges.
-- **New design.** Write a new file at `.jekt/tickets/{ticket-id}/designs/{Label}.md` with heading `# [{ticket-id}] Design: {Topic}`. The label follows the label rules in [Jekt Definitions](../definitions.md). Creating a brand-new design during update is less frequent than refinement; it is appropriate when the conversation has surfaced design content for an aspect the original plan did not address.
+- **New design.** Write a new file at `.jekt/tickets/{ticket-id}/designs/{Short Title}.md` with heading `# [{ticket-id}] Design: {Topic}`. The short title follows the rules for short titles in filenames in [Jekt Definitions](../definitions.md). Creating a brand-new design during update is less frequent than refinement; it is appropriate when the conversation has surfaced design content for an aspect the original plan did not address.
 
-Reference the design from the plan at the points the plan relies on it, using document-relative paths, following the reference syntax in [Jekt Definitions](../definitions.md). For a Markdown link to a design file, use the angle-bracketed destination form to handle the spaces in the label: `[Token Rotation Strategy](<../designs/Token Rotation Strategy.md>)`.
+Reference the design from the plan at the points the plan relies on it, using document-relative paths, following the reference syntax in [Jekt Definitions](../definitions.md). For a Markdown link to a design file, use the angle-bracketed destination form to handle the spaces in the short title: `[Token Rotation Strategy](<../designs/Token Rotation Strategy.md>)`.
 
 Do not invent a reference target for a design that does not exist and is not being written. If the plan refers to a design, that design must be present in `designs/` after this operation completes.
 
@@ -79,7 +79,7 @@ After all files are updated, produce a brief summary in the conversation. The su
 2. **What is now open.** The Open Questions and Assumptions remaining after this update, including any new ones surfaced by the discussion or by code reading. If the section is now empty because the iteration has converged, say so explicitly: "no open questions; planning has converged." That sentence is the iteration's terminal signal.
 3. **Inferences this update made.** Where the update filled in detail by inference rather than recording an Open Question, name the inferences so the user can challenge any that do not match intent.
 4. **Concerns surfaced from the code.** Constraints, couplings, or inconsistencies the actual code revealed that the conversation did not address.
-5. **Operational notes.** The plan file updated; designs created or refined (by label, with a one-line indication of what was captured or refined).
+5. **Operational notes.** The plan file updated; designs created or refined (by short title, with a one-line indication of what was captured or refined).
 6. **Closing footer** (§9).
 
 Reference the plan file's structure (chunks, steps, section headings) so the user can refer to specific sections. Corrections from the user are applied as **edits to the file**, not as agreements in chat to be transcribed later.

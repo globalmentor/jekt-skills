@@ -1,5 +1,5 @@
 ---
-modified: 2026-11-01
+modified: 2026-12-12
 ---
 
 # Commit
@@ -157,7 +157,7 @@ This procedure does **not**:
 
 - Stage or unstage. The user's curation of the staged set is the contract.
 - Push, fetch, tag, rebase, or switch branches.
-- Modify any Jekt artifact (including `description.yaml`, minutes, plans). The commit captures what was staged; other operations own their own writes.
+- Modify any Jekt artifact (including `metadata.yaml`, minutes, plans). The commit captures what was staged; other operations own their own writes.
 - Initialize `.jekt/` if absent.
 
 ## 11. Anti-Patterns

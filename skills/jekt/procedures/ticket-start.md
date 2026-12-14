@@ -1,12 +1,12 @@
 ---
-modified: 2026-11-01
+modified: 2026-12-12
 ---
 
 # Start Ticket
 
 You are beginning work on an existing Jekt ticket. The scope of this operation is making this ticket the working ticket: switching the Git branch to `tickets/{ticket-id}` (creating it from the default branch if necessary), setting `jekt/status: started` when appropriate, and surfacing the ticket's existing context for the work session. The same procedure handles three observable cases — first-time start, resume after a break, and switch from another ticket — as a single operation.
 
-This procedure does not create the ticket, write minutes, create a plan, commit, push, or modify any artifact other than (optionally) `jekt/status` in `description.yaml`. See §13. If the ticket is not observable from any ticket source, stop and recommend Create Ticket.
+This procedure does not create the ticket, write minutes, create a plan, commit, push, or modify any artifact other than (optionally) `jekt/status` in `metadata.yaml`. See §13. If the ticket is not observable from any ticket source, stop and recommend Create Ticket.
 
 ## 1. Operational Context
 
@@ -36,7 +36,7 @@ Determine which ticket the user is starting work on. Use the first matching rule
 3. **Clear conversational intent** — if the conversation makes it clear which ticket the user wants to start work on (a ticket just created in this conversation, a ticket whose work the user has explicitly said they want to begin), use that ticket.
 4. **Otherwise, ask.** A mere recent mention of a ticket is not sufficient; ambiguity warrants asking rather than guessing. The wrong-target failure here is recoverable (`git switch -` and start the intended ticket) but visible.
 
-Locate the existing ticket source the reference identifies. A ticket may be observable from the current working tree (`.jekt/tickets/{ticket-id}/`), a local ticket branch (`tickets/{ticket-id}`), or a known remote-tracking ticket branch (`origin/tickets/{ticket-id}`). Identifier matching is case-insensitive on the project slug; the actual identifier from the selected source is the form used for the branch. If no ticket source exists, stop and recommend Create Ticket for the ticket. Do not create the directory implicitly.
+Locate the existing ticket source the reference identifies. A ticket may be observable from the current working tree (`.jekt/tickets/{ticket-id}/`), a local ticket branch (`tickets/{ticket-id}`), or a known remote-tracking ticket branch (`origin/tickets/{ticket-id}`). Identifier matching is case-insensitive on the project identifier; the actual identifier from the selected source is the form used for the branch. If no ticket source exists, stop and recommend Create Ticket for the ticket. Do not create the directory implicitly.
 
 ## 4. State Detection
 
@@ -44,11 +44,11 @@ Read-only; nothing is created or modified in this section. **No network access:*
 
 Before running the first detection command, briefly explain in user-facing terms what the checks do: locating the ticket in the current working tree or known ticket branches, reading its current `jekt/status` from that source, and resolving the default branch and base ref only if a new ticket branch must be created. Note that these checks do not modify project files, the index, the current branch, or any remote, and that no `git fetch` is performed.
 
-Use the agent's workspace file-existence and file-reading facilities for checks against the working tree; use Git directly for checks against branches, refs, and the contents of a non-HEAD tree. For yes/no questions about Git state, prefer command forms whose exit status is the answer over forms whose output must be parsed. When a read-only check has equally good command choices, prefer one whose every form is read-only (e.g., `git rev-parse --abbrev-ref refs/remotes/origin/HEAD` rather than `git symbolic-ref refs/remotes/origin/HEAD`), so a user looking up the command sees a command that cannot mutate anything rather than one whose safety depends on which form was invoked. Do not reach for shell file utilities (`test`, `ls`, `stat`, `find`) for working-tree checks the workspace facility can answer.
+Use the agent's file tools, not shell file utilities (`test`, `ls`, `stat`, `find`), for checks against the working tree; use Git directly for checks against branches, refs, and the contents of a non-HEAD tree. For yes/no questions about Git state, prefer command forms whose exit status is the answer over forms whose output must be parsed. When a read-only check has equally good command choices, prefer one whose every form is read-only (e.g., `git rev-parse --abbrev-ref refs/remotes/origin/HEAD` rather than `git symbolic-ref refs/remotes/origin/HEAD`), so a user looking up the command sees a command that cannot mutate anything rather than one whose safety depends on which form was invoked.
 
 Detection is sequenced by dependency, not batched. Evaluate the source-detection sub-questions in step 1 in precedence order and stop at the first match. Do not perform step 3 (default branch and base ref) until step 1 has selected a source; it is required only when that source is the working tree, and is skipped otherwise. Batching step 3 into the same invocation as step 1 defeats the gate.
 
-1. **Ticket source.** Locate the first matching source in the precedence below; stop at the first match. The selected source supplies the ticket's actual identifier spelling and the branch action. For branch and ref sources, the source is valid only when its tree contains `.jekt/tickets/{ticket-id}/`. Identifier matching is case-insensitive on the project slug.
+1. **Ticket source.** Locate the first matching source in the precedence below; stop at the first match. The selected source supplies the ticket's actual identifier spelling and the branch action. For branch and ref sources, the source is valid only when its tree contains `.jekt/tickets/{ticket-id}/`. Identifier matching is case-insensitive on the project identifier.
 
     | Ticket source | Branch action |
     |---|---|
@@ -59,7 +59,7 @@ Detection is sequenced by dependency, not batched. Evaluate the source-detection
 
     If no source matches, stop and recommend Create Ticket. Do not create the directory implicitly.
 
-2. **Ticket metadata.** Read `description.yaml` from the selected source if it exists. For the current-tree source, read from the working tree. For a branch or ref source, read the file from that source's tree (Git is the right tool for non-HEAD tree contents). A missing metadata file means `jekt/status` is absent, not that the ticket source is invalid. The current `jekt/status` value (or its absence) governs §5; other properties are surfaced in the context load (§9) and may be mentioned in the report (§11).
+2. **Ticket metadata.** Read `metadata.yaml` from the selected source if it exists. For the current-tree source, read from the working tree. For a branch or ref source, read the file from that source's tree (Git is the right tool for non-HEAD tree contents). A missing metadata file means `jekt/status` is absent, not that the ticket source is invalid. The current `jekt/status` value (or its absence) governs §5; other properties are surfaced in the context load (§9) and may be mentioned in the report (§11).
 
 3. **Default branch and base ref (only when step 1 selected the working-tree source).** Skip this step otherwise. Resolve the project's default branch name by trying, in order: the configured default on origin (`refs/remotes/origin/HEAD`); a local branch named `main`; a local branch named `master`. Then resolve the base ref passed to `git switch -c`: prefer the local default branch when it exists; otherwise use the corresponding remote-tracking ref `origin/{default}`; otherwise ask the user which ref to use as the base.
 
@@ -106,10 +106,10 @@ After any branch switch or branch creation, verify that `.jekt/tickets/{ticket-i
 
 If §5 determined that `jekt/status` should be set to `started`, write it; otherwise skip this section.
 
-- If `.jekt/tickets/{ticket-id}/description.yaml` exists, modify it in place using the structured file-editing facility to set `jekt/status: started`. Preserve every other property exactly, including unknown properties under any namespace.
-- If `.jekt/tickets/{ticket-id}/description.yaml` does not exist, create it containing the single line `jekt/status: started`.
+- If `.jekt/tickets/{ticket-id}/metadata.yaml` exists, modify it in place to set `jekt/status: started`. Preserve every other property exactly, including unknown properties under any namespace.
+- If `.jekt/tickets/{ticket-id}/metadata.yaml` does not exist, create it containing the single line `jekt/status: started`.
 
-Do not delete the file and recreate it. Do not use shell redirection (`> description.yaml`, `cat > description.yaml`) to replace the file. Both lose unknown properties, comments, and preserved ordering, and both are unrecoverable from the next read.
+Do not delete the file and recreate it. Do not use shell redirection (`> metadata.yaml`, `cat > metadata.yaml`) to replace the file. Both lose unknown properties, comments, and preserved ordering, and both are unrecoverable from the next read.
 
 Never modify any property other than `jekt/status`. In particular, do not touch `jekt/resolution`, even when reopening a ticket.
 
@@ -119,8 +119,8 @@ After the branch operation and any status write, surface the ticket's existing c
 
 Load in this priority order; stop when the user has what they need:
 
-1. The prose description (`description - {Label}.md`) — Objective, Acceptance Criteria, any Constraints or Approach.
-2. `description.yaml` — kind, priority, assignee, status, and any other recorded scalar properties.
+1. The prose description (`description - {Short Title}.md`) — Objective, Acceptance Criteria, any Constraints or Approach.
+2. `metadata.yaml` and the ticket's list files — kind, priority, assignee, status, target releases, components, and any other recorded properties.
 3. `minutes.md` — full file if short; otherwise the most recent entries plus a count of earlier entries.
 4. The most recent plan in `plans/`, if any.
 5. The presence (not contents) of `designs/`, `comments/`, and related-ticket reference definitions in the description. Read on demand only.
@@ -140,7 +140,7 @@ Classify failures distinctly. The branch operation either succeeds in full or fa
 | Base ref unresolved when a new branch must be created | Stop after §4 step 3. Ask which ref to use as the base. |
 | `git switch` refused (uncommitted changes that would conflict, untracked files that would conflict, detached HEAD, in-progress rebase or merge, etc.) | Stop after §7. Surface Git's error directly. Do not attempt to interpret or work around it. |
 | Ticket directory absent after a successful branch switch or branch creation | Report the partial state: the branch operation succeeded but `.jekt/tickets/{ticket-id}/` is absent in the resulting working tree. Do not write status or create the directory. |
-| `description.yaml` write failure (permissions, etc.) after a successful branch operation | Report the partial state: the branch was switched but the status write failed. Recommend the user retry the status write manually or start the ticket again. |
+| `metadata.yaml` write failure (permissions, etc.) after a successful branch operation | Report the partial state: the branch was switched but the status write failed. Recommend the user retry the status write manually or start the ticket again. |
 
 ## 11. Result
 
@@ -150,7 +150,7 @@ A useful report covers:
 
 - **Branch outcome:** switched in place (no-op), switched to existing branch, created a local tracking branch from a remote ref, or created and switched to a new branch from the resolved base ref. Name the branch.
 - **Status change, if any:** what was, what is now. If the ticket was reopened, mention that `jekt/resolution` (if set) was left unchanged and recommend the user clear it manually if it no longer applies.
-- **Missing description, when relevant:** if the ticket has no description prose file (`description - {Label}.md` absent), note this prominently and suggest the user fill in a description before substantive work begins. A `description.yaml` containing only the just-written status does not count as a description.
+- **Missing description, when relevant:** if the ticket has no description prose file (`description - {Short Title}.md` absent), note this prominently and suggest the user fill in a description before substantive work begins. A `metadata.yaml` containing only the just-written status does not count as a description.
 - **Ticket synthesis from §9:** a brief paragraph or short list capturing what the ticket is about, the most recent minutes highlights, and the most recent plan if any. Skip artifacts that were skipped in §9 because they were already evident in conversation.
 - **Closing footer** (see §12).
 
@@ -172,7 +172,7 @@ For example, after starting a ticket that has no plan: "Since the ticket has no 
 
 This procedure does **not**:
 
-- Create the ticket directory or any artifact within it beyond the optional `jekt/status` write to `description.yaml`.
+- Create the ticket directory or any artifact within it beyond the optional `jekt/status` write to `metadata.yaml`.
 - Append a minutes entry for the start event itself (per the Update Minutes procedure's discipline). Significant events that arise during the session are captured later by Update Minutes.
 - Modify any property other than `jekt/status`. `jekt/resolution` is read as part of general metadata but is never written, even when reopening a ticket.
 - Initialize `.jekt/` if absent; recommend Initialize Jekt instead.
@@ -187,7 +187,7 @@ Do not:
 - Branch a new `tickets/{ticket-id}` implicitly from the current branch; always pass the resolved base ref explicitly to `git switch -c`.
 - Rely on Git's auto-creation from an ambiguous-remote tracking branch; name the remote ref explicitly with `git switch --track -c tickets/{ticket-id} origin/tickets/{ticket-id}`.
 - Fetch from origin to "ensure a fresh base" or "check for the remote ticket branch." The user fetches and starts again if they want a fresh remote view.
-- Delete and recreate `description.yaml`, or rewrite it via shell redirection. Modify it in place.
+- Delete and recreate `metadata.yaml`, or rewrite it via shell redirection. Modify it in place.
 - Modify `jekt/resolution`, even when reopening a ticket.
 - Push the newly created branch.
 

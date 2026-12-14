@@ -1,5 +1,5 @@
 ---
-modified: 2026-11-01
+modified: 2026-12-12
 ---
 
 # Create Plan
@@ -21,7 +21,7 @@ Establish before acting:
 
 Identify the ticket this plan is for from the conversation. The planning conversation has been about some ticket's work; that ticket is the target. The current Git branch is one signal; the conversation is the primary one — if the conversation is plainly about `bar-7` and the user is on `tickets/foo-12`, the plan is for `bar-7`. If the ticket is genuinely uncertain, ask.
 
-Identifier matching against existing ticket directories under `.jekt/tickets/` is case-insensitive on the project slug.
+Identifier matching against existing ticket directories under `.jekt/tickets/` is case-insensitive on the project identifier.
 
 ## 3. Pre-Draft Context Gathering
 
@@ -46,7 +46,7 @@ What this means for drafting:
 
 The plan file is written to `.jekt/tickets/{ticket-id}/plans/YYYY-MM-DD-{slug}.md`. Create the `plans/` directory if it does not exist.
 
-- **Date.** Use the conversation-context date for `YYYY-MM-DD`. Do not invoke shell commands to obtain the date.
+- **Date.** Use the date given in the conversation context for `YYYY-MM-DD`, or the system's local date if there is none.
 - **Slug.** Short kebab-case derived from the plan's topic; typically two to five words. If the user named a slug in the request, use it.
 - **Collision.** If a plan file with the same date and slug already exists, disambiguate the slug. Do not overwrite an existing plan.
 - **Heading.** The first line of the plan file is `# [{ticket-id}] Plan: {Plan Title}`. The plan title is in Title Case and names the plan's topic concisely.
@@ -115,14 +115,14 @@ During plan drafting, distinguish between:
 - **Procedural content** — implementation steps, file targets, code examples, decisions about how this particular work proceeds.
 - **Design content** — invariant analysis, API surface decisions, interface relationships, architectural rationale, structural decisions that constrain multiple plans, explanations of *why the design is correct* rather than *what is being changed*.
 
-Procedural content belongs in the plan. Design content belongs in a design document under `.jekt/tickets/{ticket-id}/designs/{Label}.md`, *unless* the reasoning is minimal (a sentence or two), in which case it may stay inline in the plan.
+Procedural content belongs in the plan. Design content belongs in a design document under `.jekt/tickets/{ticket-id}/designs/{Short Title}.md`, *unless* the reasoning is minimal (a sentence or two), in which case it may stay inline in the plan.
 
 When design content from the planning conversation is substantial enough to stand as its own artifact, **write it to a design file as part of this operation**:
 
-- **New design.** Write a new file at `.jekt/tickets/{ticket-id}/designs/{Label}.md` with heading `# [{ticket-id}] Design: {Topic}`. The label follows the label rules in [Jekt Definitions](../definitions.md). The content is the design reasoning, organized for the artifact's own readability — not as an extraction transcript from the plan.
+- **New design.** Write a new file at `.jekt/tickets/{ticket-id}/designs/{Short Title}.md` with heading `# [{ticket-id}] Design: {Topic}`. The short title follows the rules for short titles in filenames in [Jekt Definitions](../definitions.md). The content is the design reasoning, organized for the artifact's own readability — not as an extraction transcript from the plan.
 - **Existing design refined.** When the planning conversation has refined an existing design in `designs/`, update that design file in place: refine the sections the conversation addressed; preserve unchanged content; do not silently rewrite paragraphs the conversation did not touch.
 
-In both cases, reference the design from the plan at the points the plan relies on it. For a Markdown link to a design file, use the angle-bracketed destination form to handle the spaces in the label: `[Token Rotation Strategy](<../designs/Token Rotation Strategy.md>)`. References by the design's label in prose are also appropriate where a link is not warranted.
+In both cases, reference the design from the plan at the points the plan relies on it. For a Markdown link to a design file, use the angle-bracketed destination form to handle the spaces in the short title: `[Token Rotation Strategy](<../designs/Token Rotation Strategy.md>)`. References to the design by its short title in prose are also appropriate where a link is not warranted.
 
 Do not invent a reference target for a design that does not exist and is not being written. If the plan refers to a design, that design must be present in `designs/` after this operation completes.
 
@@ -138,7 +138,7 @@ After all files are written, produce a brief summary in the conversation. The su
 2. **What is open.** The Open Questions and Assumptions the plan recorded — the planning loop's view of what is still unsettled and what the next discussion turn needs to address. This is the spine of the summary in iterative use. If the section is absent because the conversation fully converged, say so explicitly: "no open questions; planning has converged." That sentence is the iteration's terminal signal.
 3. **Inferences the plan made.** Where the plan filled in detail by inference (per §4) rather than recording an Open Question, name the inferences so the user can challenge any that do not match intent.
 4. **Concerns surfaced from the code.** Constraints, couplings, or inconsistencies the actual code revealed during drafting that the conversation did not address.
-5. **Operational notes.** The plan file written (path and slug); the chunk structure or monolithic finding; designs created or refined (by label, with a one-line indication of what was captured or refined).
+5. **Operational notes.** The plan file written (path and slug); the chunk structure or monolithic finding; designs created or refined (by short title, with a one-line indication of what was captured or refined).
 6. **Closing footer** (§12).
 
 Reference the plan file's structure (chunks, steps, section headings) so the user can refer to specific sections (e.g., "in Chunk 2 Specification, the alternative approach you described…"). Corrections from the user are applied as **edits to the file**, not as agreements in chat to be transcribed later.

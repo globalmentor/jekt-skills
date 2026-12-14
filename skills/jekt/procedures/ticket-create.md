@@ -1,5 +1,5 @@
 ---
-modified: 2026-11-01
+modified: 2026-12-12
 ---
 
 # Create Ticket
@@ -11,7 +11,7 @@ You are creating a new ticket in this Jekt-enabled repository. The scope of this
 Establish before acting:
 
 - **Repository root and `.jekt/`.** Operate against `.jekt/` in the default workspace root unless the request indicates another root. If `.jekt/` is absent, stop and report. Do not initialize `.jekt/` here; recommend Initialize Jekt (optionally with a project to declare) instead.
-- **Ticket identifier context.** If the user supplied a ticket ID, validate it in §5 and use it as supplied. Otherwise §5 resolves the active project slug spelling before selecting a number. Gather declared project directories and existing ticket directories as needed for that resolution.
+- **Ticket identifier context.** If the user supplied a ticket ID, validate it in §5 and use it as supplied. Otherwise §5 determines the active project before selecting a number. Gather declared project directories and existing ticket directories as needed for that resolution.
 - **Multi-root workspace.** Files visible in other workspace roots belong to other repositories. Do not treat them as part of this project, do not write to them, and do not include paths into them in this ticket's content (see §8). Reading is permitted when the user has directed attention there (for example, to a source TODO).
 
 ## 2. Pre-Draft Context Gathering
@@ -49,12 +49,9 @@ A first-ask utterance has the shape:
 
 Ticket identifier determination produces one **candidate**, then secures it as the **ticket ID** — claimed on the remote in coordinated mode, or confirmed free of collisions in local mode.
 
-The ticket ID names the ticket directory and branch — the canonical lowercase form (`foo-123`) by default. Use an uppercase slug only when the user supplies it explicitly, or the declared project (`.jekt/projects/FOO/`) or existing tickets establish uppercase as the actual slug.
+The ticket ID names the ticket directory and branch. Its project identifier is written exactly as the project's declaration or existing tickets write it, as in `foo-123` or `FOO-123`.
 
-Use these internal terms:
-
-- **Observed ID** — a ticket ID visible from a local ticket directory or remote claim ref.
-- **Slug family** — observed IDs whose slug spellings share the same ASCII case-folded form. A slug family is an inference device, not identifier equality.
+An **observed ID** is a ticket ID visible from a local ticket directory or remote claim ref.
 
 ### Observed IDs and Coordination
 
@@ -80,15 +77,15 @@ If `origin` is absent or `origin/jekt` is absent, coordinated mode is unavailabl
 
 Determine the candidate ID:
 
-1. **Explicit ID.** If the user supplied a ticket ID, validate that it parses as `{project-slug}-{number}`; reject IDs that do not match the grammar explicitly. Use the ID exactly as supplied, preserving its casing, as the candidate.
-2. **Slug spelling.** Otherwise resolve the slug spelling:
-    - If exactly one project is declared (`.jekt/projects/{slug}/` exists for one slug), use that directory name exactly. Ticket directories for other slug families coexisting under `.jekt/tickets/` do not override this; they belong to separate slug families and do not affect slug selection here.
-    - If multiple projects are declared, infer from the subject matter of the request; ask if the subject does not disambiguate. If declared project directories differ only by case, ask rather than choosing.
-    - If no project is declared, infer from observed IDs. If one slug family is in use, use the spelling from the highest-numbered observed ID in that family. If multiple slug families are in use, infer from subject matter and ask if still ambiguous.
-    - If no slug can be inferred, ask the user.
-3. **Number.** For an explicit ID, use the supplied number. Otherwise use one greater than the highest observed number in the selected slug family, or `1` if none exists.
+1. **Explicit ID.** If the user supplied a ticket ID, validate that it parses as `{project-id}-{number}`; reject IDs that do not match the grammar explicitly. Use the ID exactly as supplied, preserving its casing, as the candidate.
+2. **Project.** Otherwise determine the active project:
+    - If exactly one project is declared (`.jekt/projects/{project-id}/` exists for one project), use its identifier exactly as its directory writes it. Tickets of other projects coexisting under `.jekt/tickets/` do not override this and do not affect the choice of project.
+    - If multiple projects are declared, infer from the subject matter of the request; ask if the subject does not disambiguate.
+    - If no project is declared, infer it from the project identifiers of the observed IDs; if they name more than one project, infer from the subject matter and ask if still ambiguous.
+    - If no project can be inferred, ask the user.
+3. **Number.** For an explicit ID, use the supplied number. Otherwise use one greater than the highest observed number for the active project, or `1` if none exists.
 
-Before securing the candidate, stop and report if the exact ID already exists, if the same number already appears in the selected slug family with different casing, or if the local ticket directory path would collide with an existing differently cased path on a case-insensitive filesystem.
+Before securing the candidate, treat it as taken when an observed ID matches it in any letter case, since two ticket IDs must not differ only in case: take the next number if the number was chosen automatically, and report the conflict and stop if the user supplied the ID.
 
 ### Coordinated Claiming
 
@@ -134,20 +131,20 @@ To github.com:example/project.git
 # success — acme-42 is claimed; proceed to create .jekt/tickets/acme-42/
 ```
 
-## 6. Label and Heading Title
+## 6. Title and Short Title
 
-A new ticket has two related short strings, distinct in role:
+A new ticket has a title and a short title:
 
-- **Label** — the short Title-Case lexical handle materialized in the description filename's trailing portion: `description - {Label}.md`. It conveys the central concept and follows the label rules in [Jekt Definitions](../definitions.md); common abbreviations and code-style identifiers (`App`, `Config`, `TableDb`, `IPv6`) are acceptable. Examples: `description - TableDb Abstraction.md`, `description - Widget Persistence.md`, `description - Auth Token Refresh.md`. The label is a filesystem and display affordance, not a stored property; it does not appear in `description.yaml`.
-- **Heading title** — the human-meaningful elaboration shown in the level-one heading of the description prose. May be longer than the label; the same words are common.
+- **Title** — the text of the description's level-one heading after the bracketed ID. It may be longer than the short title; the same words are common.
+- **Short title** — a short form of the title, used in the description's filename: `description - {Short Title}.md`. It conveys the central concept and follows the rules for short titles in filenames in [Jekt Definitions](../definitions.md); common abbreviations and code-style identifiers (`App`, `Config`, `TableDb`, `IPv6`) are acceptable. Examples: `description - TableDb Abstraction.md`, `description - Widget Persistence.md`, `description - Auth Token Refresh.md`. It is not a stored property and does not appear in `metadata.yaml`.
 
-The body's first heading uses the bracketed ID form with no colon between the ID and the elaboration:
+The description's first heading uses the bracketed ID form with no colon between the ID and the title:
 
 ```markdown
 # [foobar-123] Auth Token Refresh
 ```
 
-If the user did not provide a label, synthesize a candidate from the request. Never produce a bare `description.md` — the description filename always carries a label.
+If the user did not provide a short title, synthesize one from the title. Never produce a bare `description.md` — a ticket's description filename always carries a short title.
 
 ## 7. Description Content
 
@@ -236,9 +233,9 @@ In the **Notes** section, include exactly one line in the appropriate shape:
 - **Never** link to the source TODO file itself when it is in the same repository — the file is destined for deletion, so the link is broken by design.
 - **Never** record cross-repository sources in a form that requires the source developer's local IDE configuration to resolve.
 
-## 9. `description.yaml`
+## 9. Metadata
 
-Write `description.yaml` *only* if at least one property is asserted at creation time. If nothing is asserted, do not create the file at all.
+Record only what the rules below allow. If nothing is asserted, create no metadata: no `metadata.yaml` and no list files.
 
 ### Property rules
 
@@ -246,13 +243,13 @@ Write `description.yaml` *only* if at least one property is asserted at creation
 |---|---|
 | `jekt/kind` | Write if the user explicitly stated the kind, or if the content unambiguously implies it (`X crashes when Y` → `bug`; `add support for Z` → `feature`; `speed up the W path` → `improvement`; `rotate the staging cert` → `task`). Omit if ambiguous. Do not ask. Do not infer from tone. |
 | `jekt/priority` | Write only if the user explicitly stated a priority. The single exception is an unambiguous blocker signal (`this is blocking [foo-12]`, `stop everything for this`) → `blocker`. Do not infer from tone. Do not ask. |
-| `author` | Write only if the ticket describes someone else's report or statement — the user is filing on another person's behalf. Do not ask. |
+| `jekt/reporter` | Write only if the user is filing the ticket on another person's behalf; the reporter is that person. Do not ask. |
+| `author` | Write only if the description reproduces someone else's own words. Do not ask. |
 | `creator` | Write only if the person who created this ticket record differs from whoever Git will attribute it to. Rare at creation time; do not ask. |
 | `jekt/assignee` | Write only if the user explicitly assigned. Do not ask. |
-| `jekt/status` | Never write at creation. An absent `jekt/status` is operationally open. |
-| `jekt/resolution` | Never write at creation. |
-| `jekt/releases` (or `tags.lst`, or any other list property) | Never write at creation. |
-| All other properties | Never write at creation. |
+| `jekt/targetReleases`, `jekt/affectedReleases`, `jekt/components` | Write only the releases and components the user names, each by its project-qualified identifier (`foo/2.1`). Do not ask. |
+| `jekt/status`, `jekt/resolution`, `jekt/resolvedAt` | Never write at creation. An absent `jekt/status` is operationally open. |
+| All other properties | Write only if the user states them. Do not infer them, and do not ask. |
 
 ### Format
 
@@ -260,12 +257,12 @@ Write `description.yaml` *only* if at least one property is asserted at creation
 jekt/kind: feature
 jekt/priority: high
 jekt/assignee: jdoe@example.com
-author: asmith
+jekt/reporter: asmith
 ```
 
 - Bare unquoted property keys (the slash does not require quoting).
 - No `null`, `~`, or empty-value sentinels. Omit absent properties.
-- Block-form sequences on output if any list property were written (none is written at creation per the rules above).
+- List files (`tags.lst`, `links.lst`, and those under `jekt/`) hold one value per line; any other list is a block-form sequence in `metadata.yaml`.
 
 ## 10. Boundaries
 
@@ -288,7 +285,7 @@ State concisely:
 
 - The assigned ticket ID, bracketed as a reference; preserve its casing unless repository prose already has a clear different convention.
 - The ticket directory path.
-- Whether `description.yaml` was written, and if so, which properties were set.
+- Whether metadata was written, and if so, which properties were set.
 - Whether a property the user might have expected was omitted (e.g., "no kind set — ambiguous from content"), so the user can correct.
 - If the repository is under Git, that the new files are not committed.
 
@@ -307,12 +304,12 @@ Do not:
 
 - Silently fall back from coordinated to local mode without informing the user.
 - Use `--force-with-lease` for the claim push.
-- Write any `description.yaml` property whose rule above says "never write at creation".
-- Write `description.yaml` at all when no property is asserted.
-- Silently sanitize a malformed label or slug. Report and stop or ask.
+- Write `jekt/status`, `jekt/resolution`, or `jekt/resolvedAt` at creation, or infer any property other than the kind and a blocker priority.
+- Create `metadata.yaml` or a list file when no property is asserted.
+- Silently sanitize a malformed short title or ticket ID. Report and stop or ask.
 - Include speculative solution options or step-by-step code changes anywhere in the description. (Endorsed direction, when genuinely warranted, belongs only in *Approach* — see §7.)
 - Map out probable implementation steps in the description, even in service of being thorough.
 - Link to a source TODO file in the same repository (the file is destined for deletion).
 - Auto-delete the source TODO.
 - Add a self-reference link definition for the ticket's own ID.
-- Use a colon between the bracketed ID and the elaboration in the description heading (`# [foobar-123] Title`, not `# [foobar-123]: Title`).
+- Use a colon between the bracketed ID and the title in the description heading (`# [foobar-123] Title`, not `# [foobar-123]: Title`).

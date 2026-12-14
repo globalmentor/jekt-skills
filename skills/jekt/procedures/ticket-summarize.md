@@ -1,5 +1,5 @@
 ---
-modified: 2026-11-12
+modified: 2026-12-12
 ---
 
 # Summarize Ticket
@@ -18,7 +18,7 @@ Establish before acting:
 
 ## 2. Ticket Resolution
 
-Identify the ticket from the request, from the current Git branch (`tickets/{ticket-id}`), or from clear conversational intent. If genuinely uncertain, ask. Identifier matching against existing ticket directories under `.jekt/tickets/` is case-insensitive on the project slug.
+Identify the ticket from the request, from the current Git branch (`tickets/{ticket-id}`), or from clear conversational intent. If genuinely uncertain, ask. Identifier matching against existing ticket directories under `.jekt/tickets/` is case-insensitive on the project identifier.
 
 The ticket directory must exist in the current working tree (`.jekt/tickets/{ticket-id}/`); the summary is written there. If the directory is not present in the current working tree, stop and report — the user can switch to a branch where it is present and summarize again.
 
@@ -26,7 +26,7 @@ The ticket directory must exist in the current working tree (`.jekt/tickets/{tic
 
 Read the ticket's full artifact set and its commit history; synthesize from the union. The artifacts of interest:
 
-- `description - {Label}.md` and `description.yaml` — the ticket's intent and metadata.
+- `description - {Short Title}.md`, `metadata.yaml`, and the ticket's list files — the ticket's intent and metadata.
 - `minutes.md` — the chronological record of significant events.
 - `designs/` — durable design reasoning.
 - `plans/` — execution history.
@@ -72,9 +72,9 @@ Act in the same turn without waiting for a separate confirmation. The discipline
 
 ## 6. Writing the Summary
 
-Write `summary.md` directly to disk using the agent's structured file-editing facility. Do not draft the summary in the conversation and transcribe it to the file afterward; the transcription regenerates from compressed understanding and silently mutates content.
+Write `summary.md` directly to disk. Do not draft the summary in the conversation and transcribe it to the file afterward; the transcription regenerates from compressed understanding and silently mutates content.
 
-**Heading.** The file's first heading is `# [{ticket-id}] Summary` for a plain summary, or `# [{ticket-id}] Summary: {Brief Elaboration}` when a short title elaboration aids identification.
+**Heading.** The file's first heading is `# [{ticket-id}] Summary` for a plain summary, or `# [{ticket-id}] Summary: {Brief Elaboration}` when an elaboration aids identification.
 
 **Revision of an existing summary.** When `summary.md` already exists, treat it as the authoritative record of prior work. Refine the sections that the new material affects; preserve everything else. Do not regenerate the file from scratch.
 
@@ -154,7 +154,7 @@ Do not:
 - **Replay the minutes.** The summary's account of key decisions cites the minutes by reference and gives the gist; a chronological replay reinvents the minutes file.
 - **Narrate the process.** Phrases like *"Work began by examining …"* or *"Through discussion, we refined …"* are diary-register narration about producing the work, not summary of the work. Narration is excluded even when impersonal phrasing satisfies the neutral-voice rule.
 - **Explain design choices as general best practice.** Explanations of design choices are about *this implementation*, not about why the chosen approach is generally good practice. *"Constructor injection was chosen because the lifecycle of `X` required …"* is summary content; *"Dependency injection improves testability and decouples concerns …"* is textbook filler that carries no information about this ticket.
-- **Summarize Jekt-bookkeeping commits as work.** A commit whose only effect was Jekt-artifact bookkeeping (added a comment, updated a property in `description.yaml`, appended an entry to `minutes.md`, wrote a TODO) is not summary content on its own. The underlying decision may be summary content; the bookkeeping is not.
+- **Summarize Jekt-bookkeeping commits as work.** A commit whose only effect was Jekt-artifact bookkeeping (added a comment, updated a property in `metadata.yaml`, appended an entry to `minutes.md`, wrote a TODO) is not summary content on its own. The underlying decision may be summary content; the bookkeeping is not.
 - **Include LLM-tooling content.** Discussions of prompts, agent configuration, LLM hosts, or other LLM tooling that took place during the session are not summary content even when they were part of the conversation. The summary records the ticket's work, not the tooling that produced or assisted the work.
 - **Curated work product, not curation log.** Include only what belongs in the summary — the synthesis of what was accomplished. Do not narrate the curation: why content was included or excluded, what kind of artifact this is, what other artifacts will cover, or what operation comes next.
 - **No local-system leakage.** Do not include absolute paths, paths outside the repository, machine or account names, home-directory references, environment values, or local tool configuration. The constraint is on information about the author's local system, not on the ticket's subject matter. Relative paths use forward slashes (`/`).

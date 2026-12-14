@@ -1,5 +1,5 @@
 ---
-modified: 2026-10-29
+modified: 2026-12-12
 ---
 
 # Update Minutes
@@ -46,7 +46,7 @@ Each entry is a single bullet of the form:
 - YYYY-MM-DD **Category**: Second entry description.
 ```
 
-Use the **conversation-context date** for `YYYY-MM-DD`. Do not invoke shell commands to obtain the date.
+Use the **date given in the conversation context** for `YYYY-MM-DD`, or the system's local date if there is none.
 
 **Categories:** **Pivot** (strategy change), **Insight** (reconceptualization), **Decision** (choice with rejected alternatives stated), **Finding** (discovery of something previously unknown that affects the work), **Lesson** (operational trap or process failure, with the avoidance that makes it actionable), **Milestone** (significant implementation completed), **Open** (deferred question), **Resolved** (previously open question now answered).
 
@@ -103,9 +103,7 @@ You are not obligated to add entries. If nothing significant occurred, make no c
 
 ## 8. Reading and Writing the File
 
-Use the agent's structured workspace file-reading facility — the one that takes a path and a line range and returns the file's contents through the agent runtime — for all reads of `minutes.md`. Do not reach for shell commands such as `wc -l`, `cat`, `tail`, `head`, or `stat`. Shell commands for these reads bypass the agent runtime's safeguards and are platform-specific.
-
-The workspace facility does not expose file size directly. Use these recipes:
+Read `minutes.md` with the agent's file tools, not with shell commands such as `wc -l`, `cat`, `tail`, `head`, or `stat`. In place of those commands, use these recipes:
 
 - To check whether the file is shorter than N lines, request lines 1 through N. A response shorter than N lines confirms it.
 - To read the file's tail without reading the whole file, request a range whose end extends past where the file is expected to end. A truncated response is the EOF signal.
@@ -121,7 +119,7 @@ The workspace facility does not expose file size directly. Use these recipes:
 
 These steps must be followed. Do not assume the last entry in a partial read is the last entry in the file — lower-powered models that skip this step routinely insert new entries in the middle of the file because they treated a partial read as complete.
 
-**Writing the file.** Use the agent's structured workspace editing facility — the one the agent runtime tracks — for the append. Do not append with shell redirection (`echo >> minutes.md`, `printf >> minutes.md`, `cat >> minutes.md`, or equivalents). Shell redirection bypasses the agent runtime's safeguards, mishandles line endings across platforms, and produces no diff visualization or undo integration.
+**Writing the file.** Append with the agent's editing tools, not with shell redirection (`echo >> minutes.md`, `printf >> minutes.md`, `cat >> minutes.md`, or equivalents).
 
 ## 9. Append-Only Discipline
 
